@@ -1,0 +1,55 @@
+<section class="card section-title">
+  <div>
+    <h1><i class="bi bi-collection icon"></i>Мои офферы</h1>
+    <p class="muted">Управляйте объявлениями, обновляйте цены и статус.</p>
+  </div>
+  <a class="btn" href="/offers/new"><i class="bi bi-plus-circle icon"></i>Создать оффер</a>
+</section>
+
+<section class="cards-grid">
+  <% if (!offers.length) { %>
+    <div class="card centered empty-state">
+      <i class="bi bi-inbox" style="font-size: 2.5rem; color: var(--muted);"></i>
+      <h3>У вас пока нет офферов</h3>
+      <p class="muted">Создайте первое объявление</p>
+      <a class="btn" href="/offers/new"><i class="bi bi-plus-circle icon"></i>Создать оффер</a>
+    </div>
+  <% } %>
+  <% offers.forEach((offer) => { %>
+    <article class="card offer-card">
+      <div class="row-between">
+        <div class="badge-line">
+          <a class="badge" href="/search?category=<%= encodeURIComponent(offer.category) %>"><%= categoryMap[offer.category]?.label || offer.category %></a>
+          <a class="badge soft" href="/search?category=<%= encodeURIComponent(offer.category) %>&subcategory=<%= encodeURIComponent(offer.subcategory) %>"><%= offer.subcategory %></a>
+        </div>
+        <span class="badge soft"><%= offer.status %></span>
+      </div>
+      <h3><a class="title-link" href="/offers/<%= offer.id %>"><%= offer.title %></a></h3>
+      <% if (offer.reviewSignals && offer.reviewSignals.hasSignals) { %>
+        <div class="offer-signal-row">
+          <span class="signal-badge signal-<%= offer.reviewSignals.overallStatus %>"><i class="bi bi-bar-chart-steps icon"></i>Итог</span>
+          <% if (offer.reviewSignals.deliveryStatus !== 'unknown') { %>
+            <span class="signal-badge signal-<%= offer.reviewSignals.deliveryStatus %>">Доставка</span>
+          <% } %>
+          <% if (offer.reviewSignals.describedStatus !== 'unknown') { %>
+            <span class="signal-badge signal-<%= offer.reviewSignals.describedStatus %>">Соответствие</span>
+          <% } %>
+          <% if (offer.reviewSignals.communicationStatus !== 'unknown') { %>
+            <span class="signal-badge signal-<%= offer.reviewSignals.communicationStatus %>">Коммуникация</span>
+          <% } %>
+        </div>
+      <% } %>
+      <div class="price-row"><strong><%= Number(offer.price).toLocaleString('ru-RU') %> ₽</strong><small class="muted"><%= offer.country || 'Россия' %>, <%= offer.city %></small></div>
+      <div style="display: grid; gap: 2px; margin-top: 6px;">
+        <small class="muted"><i class="bi bi-calendar-plus icon"></i><%= offer.created_at %></small>
+        <small class="muted"><i class="bi bi-arrow-repeat icon"></i><%= offer.updated_at %></small>
+      </div>
+      <div class="card-cta-row" style="margin-top: 12px;">
+        <a class="btn ghost" href="/offers/<%= offer.id %>/edit"><i class="bi bi-pencil-square icon"></i>Редактировать</a>
+        <form method="POST" action="/offers/<%= offer.id %>?_method=DELETE" onsubmit="return confirm('Удалить оффер?')">
+          <button class="btn danger" type="submit"><i class="bi bi-trash icon"></i>Удалить</button>
+        </form>
+      </div>
+    </article>
+  <% }) %>
+</section>

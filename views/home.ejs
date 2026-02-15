@@ -1,0 +1,172 @@
+<section class="card section-title commerce-hero">
+  <div>
+    <p class="eyebrow"><i class="bi bi-lightning-charge icon"></i>MarketFlow Marketplace</p>
+    <h1>Находите нужное и выходите на сделку без лишних шагов</h1>
+    <p class="muted">Живой запрос: <code>playstation казань от 40к</code>, <code>iphone москва</code>, <code>@stalkers</code></p>
+    <div class="hero-trust-row">
+      <span class="trust-chip"><i class="bi bi-lightning-charge icon"></i>Быстрый поиск</span>
+      <span class="trust-chip"><i class="bi bi-shield-check icon"></i>Прозрачные профили</span>
+      <span class="trust-chip"><i class="bi bi-chat-dots icon"></i>Сделка через чат</span>
+    </div>
+  </div>
+  <div class="hero-actions">
+    <a class="btn" href="/offers/new"><i class="bi bi-plus-circle icon"></i>Разместить объявление</a>
+  </div>
+</section>
+
+<form class="card filters" method="GET" action="/search" id="searchForm">
+  <div class="row-between">
+    <h2><i class="bi bi-search icon"></i>Поиск</h2>
+    <button id="saveSearchBtn" class="btn ghost" type="button"><i class="bi bi-bookmark-plus icon"></i>Сохранить</button>
+  </div>
+
+  <div class="search-main-row">
+    <input type="text" class="search-main-input" id="qInput" name="q" placeholder="Поиск по товарам, @пользователю, городу и цене" value="<%= filters.q || '' %>">
+    <button class="btn" type="submit"><i class="bi bi-search icon"></i>Найти</button>
+    <a class="btn ghost" href="/search"><i class="bi bi-arrow-counterclockwise icon"></i>Сброс</a>
+  </div>
+
+  <div class="grid-2 location-grid">
+    <label>Страна
+      <input type="text" id="countryInput" name="country" placeholder="Россия" value="<%= filters.country || '' %>">
+    </label>
+    <label>Город
+      <input type="text" id="cityInput" name="city" placeholder="Москва" value="<%= filters.city || '' %>">
+    </label>
+  </div>
+
+  <div class="quick-intents" id="quickIntents">
+    <button type="button" class="intent-chip" data-query="playstation казань от 40к"><i class="bi bi-controller icon"></i>PlayStation до 40к</button>
+    <button type="button" class="intent-chip" data-query="iphone москва"><i class="bi bi-phone icon"></i>iPhone Москва</button>
+    <button type="button" class="intent-chip" data-query="@stalkers"><i class="bi bi-person icon"></i>@stalkers</button>
+    <button type="button" class="intent-chip" data-query="велосипед казань"><i class="bi bi-bicycle icon"></i>Велосипед в Казани</button>
+  </div>
+
+  <div id="recentSearches" class="recent-searches" hidden></div>
+
+  <% const hasAnyFilters = (filters.category || filters.subcategory || filters.country || filters.city || filters.minPrice || filters.maxPrice || filters.sort || filters.q); %>
+  <% if (hasAnyFilters) { %>
+    <div class="active-filters">
+      <% if (filters.q) { %><span class="filter-pill"><i class="bi bi-search icon"></i><b><%= filters.q %></b></span><% } %>
+      <% if (filters.city) { %><span class="filter-pill"><i class="bi bi-geo-alt icon"></i><b><%= filters.city %></b></span><% } %>
+      <% if (filters.category) { %><span class="filter-pill"><i class="bi bi-tag icon"></i><b><%= categoryMap[filters.category]?.label || filters.category %></b></span><% } %>
+      <% if (filters.subcategory) { %><span class="filter-pill"><b><%= filters.subcategory %></b></span><% } %>
+      <% if (filters.minPrice) { %><span class="filter-pill">От <b><%= Number(filters.minPrice).toLocaleString('ru-RU') %> ₽</b></span><% } %>
+      <% if (filters.maxPrice) { %><span class="filter-pill">До <b><%= Number(filters.maxPrice).toLocaleString('ru-RU') %> ₽</b></span><% } %>
+    </div>
+  <% } %>
+
+  <% if (advancedSearchEnabled) { %>
+    <details class="advanced-filters">
+      <summary><i class="bi bi-sliders icon"></i>Расширенные фильтры</summary>
+      <div class="grid-5 advanced-body">
+        <label>Категория
+          <select name="category" id="searchCategory">
+            <option value="">Все категории</option>
+            <% categoryOptions.forEach((c) => { %>
+              <option value="<%= c.value %>" <%= filters.category === c.value ? 'selected' : '' %>><%= c.label %></option>
+            <% }) %>
+          </select>
+        </label>
+        <label>Подкатегория
+          <select name="subcategory" id="searchSubcategory" data-initial="<%= filters.subcategory || '' %>">
+            <option value="">Все подкатегории</option>
+          </select>
+        </label>
+        <label>Цена от
+          <input type="number" step="0.01" id="minPriceInput" name="minPrice" value="<%= filters.minPrice || '' %>">
+        </label>
+        <label>Цена до
+          <input type="number" step="0.01" id="maxPriceInput" name="maxPrice" value="<%= filters.maxPrice || '' %>">
+        </label>
+        <label>Сортировка
+          <select name="sort">
+            <option value="newest" <%= (filters.sort || 'newest') === 'newest' ? 'selected' : '' %>>Сначала новые</option>
+            <option value="oldest" <%= filters.sort === 'oldest' ? 'selected' : '' %>>Сначала старые</option>
+            <option value="price_asc" <%= filters.sort === 'price_asc' ? 'selected' : '' %>>Цена по возрастанию</option>
+            <option value="price_desc" <%= filters.sort === 'price_desc' ? 'selected' : '' %>>Цена по убыванию</option>
+          </select>
+        </label>
+      </div>
+    </details>
+  <% } else { %>
+    <p class="muted" style="margin-top: 8px;">Продвинутый поиск (категории, цена, семантика) доступен после входа в аккаунт.</p>
+  <% } %>
+</form>
+
+<section class="row-between results-head">
+  <div>
+    <h2><i class="bi bi-grid-3x3-gap icon"></i>Результаты</h2>
+    <p class="muted">Найдено: <b><%= resultsCount || 0 %></b> объявлений</p>
+  </div>
+  <span class="muted" style="font-size: 0.84rem;"><i class="bi bi-stars icon"></i>Сначала релевантные</span>
+</section>
+
+<section class="cards-grid">
+  <% if (!latestOffers.length) { %>
+    <div class="card centered empty-state">
+      <i class="bi bi-inbox" style="font-size: 2.5rem; color: var(--muted);"></i>
+      <h3>Ничего не найдено</h3>
+      <p class="muted">Измените фильтры или попробуйте варианты ниже</p>
+      <% if (relaxLinks && relaxLinks.length) { %>
+        <div class="quick-intents">
+          <% relaxLinks.forEach((item) => { %>
+            <a class="intent-chip" href="<%= item.href %>"><%= item.label %></a>
+          <% }) %>
+        </div>
+      <% } %>
+      <div class="row-inline">
+        <a class="btn ghost" href="/search"><i class="bi bi-arrow-counterclockwise icon"></i>Сбросить фильтры</a>
+        <a class="btn" href="/offers/new"><i class="bi bi-plus-circle icon"></i>Разместить оффер</a>
+      </div>
+    </div>
+  <% } %>
+  <% latestOffers.forEach((offer) => { %>
+    <article class="card offer-card clickable-card" data-href="/offers/<%= offer.id %><%= trackingQuery ? '?' + trackingQuery : '' %>">
+      <img src="<%= offer.image_url || 'https://picsum.photos/600/340' %>" alt="offer" loading="lazy">
+      <div class="badge-line">
+        <a class="badge badge-link" href="/search?category=<%= encodeURIComponent(offer.category) %>"><%= categoryMap[offer.category]?.label || offer.category %></a>
+        <a class="badge soft badge-link" href="/search?category=<%= encodeURIComponent(offer.category) %>&subcategory=<%= encodeURIComponent(offer.subcategory) %>"><%= offer.subcategory %></a>
+      </div>
+      <h3><a class="title-link" href="/offers/<%= offer.id %><%= trackingQuery ? '?' + trackingQuery : '' %>"><%= offer.title %></a></h3>
+      <div class="meta"><span><i class="bi bi-geo-alt icon"></i><%= offer.country || 'Россия' %>, <%= offer.city %></span></div>
+      <% if (offer.reviewSignals && offer.reviewSignals.hasSignals) { %>
+        <div class="offer-signal-row">
+          <span class="signal-badge signal-<%= offer.reviewSignals.overallStatus %>"><i class="bi bi-bar-chart-steps icon"></i>Итог</span>
+          <% if (offer.reviewSignals.deliveryStatus !== 'unknown') { %>
+            <span class="signal-badge signal-<%= offer.reviewSignals.deliveryStatus %>">Доставка</span>
+          <% } %>
+          <% if (offer.reviewSignals.describedStatus !== 'unknown') { %>
+            <span class="signal-badge signal-<%= offer.reviewSignals.describedStatus %>">Соответствие</span>
+          <% } %>
+          <% if (offer.reviewSignals.communicationStatus !== 'unknown') { %>
+            <span class="signal-badge signal-<%= offer.reviewSignals.communicationStatus %>">Коммуникация</span>
+          <% } %>
+        </div>
+      <% } %>
+      <div class="price-row">
+        <strong><%= Number(offer.price).toLocaleString('ru-RU') %> ₽</strong>
+        <small><a class="profile-link" href="/users/<%= encodeURIComponent(offer.username) %>">@<%= offer.username %></a></small>
+      </div>
+      <small class="muted"><%= offer.updated_at %></small>
+      <div class="card-cta-row">
+        <a class="btn ghost" href="/offers/<%= offer.id %><%= trackingQuery ? '?' + trackingQuery : '' %>"><i class="bi bi-eye icon"></i>Открыть</a>
+        <% if (currentUser && currentUser.id === offer.user_id) { %>
+          <a class="btn" href="/offers/<%= offer.id %>/edit"><i class="bi bi-pencil-square icon"></i>Редактировать</a>
+        <% } else if (currentUser && currentUser.id !== offer.user_id) { %>
+          <form method="POST" action="/offers/<%= offer.id %>/chat-start">
+            <button class="btn" type="submit"><i class="bi bi-chat-dots icon"></i>Связаться</button>
+          </form>
+        <% } else { %>
+          <a class="btn" href="/login"><i class="bi bi-box-arrow-in-right icon"></i>Войти</a>
+        <% } %>
+      </div>
+    </article>
+  <% }) %>
+</section>
+
+<script nonce="<%= cspNonce %>">
+window.CATEGORY_MAP = <%- categoryMapJson %>;
+</script>
+<script src="/js/categories.js"></script>
+<script src="/js/search-form.js"></script>

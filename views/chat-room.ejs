@@ -1,0 +1,46 @@
+<section class="card chat-wrap messenger" data-offer-id="<%= offer.id %>" data-peer-id="<%= peer.id %>" data-user-id="<%= currentUser.id %>" data-username="<%= currentUser.username %>">
+  <div class="chat-head">
+    <h1><i class="bi bi-chat-dots icon"></i>Чат с <a class="profile-link" href="/users/<%= encodeURIComponent(peer.username) %>"><%= peer.username %></a></h1>
+    <small class="muted">Тема: <a class="profile-link" href="/offers/<%= offer.id %>"><%= offer.title %></a></small>
+  </div>
+
+  <div id="messages" class="messages messenger-body">
+    <% messages.forEach((m) => { %>
+      <div class="msg <%= m.sender_id === currentUser.id ? 'mine' : '' %>">
+        <div class="bubble">
+          <div class="msg-meta"><%= m.sender_name %> · <%= m.created_at %></div>
+          <% if (m.message_type === 'image' && m.image_url) { %>
+            <img class="chat-image" src="<%= m.image_url %>" alt="chat image">
+          <% } else { %>
+            <div><%= m.body %></div>
+          <% } %>
+        </div>
+      </div>
+    <% }) %>
+  </div>
+
+  <form id="chatForm" class="chat-compose">
+    <div id="chatAttachmentPanel" class="chat-attachment-panel" hidden>
+      <div class="chat-attachment-preview">
+        <img id="chatAttachmentThumb" src="" alt="attachment preview">
+      </div>
+      <div class="chat-attachment-meta">
+        <b id="chatAttachmentName">Вложение</b>
+        <small id="chatAttachmentSize" class="muted"></small>
+      </div>
+      <button id="chatAttachmentRemove" class="btn ghost" type="button"><i class="bi bi-x-circle icon"></i>Убрать</button>
+    </div>
+
+    <textarea name="body" rows="3" placeholder="Введите сообщение... (Enter отправить, Shift+Enter новая строка)"></textarea>
+
+    <div class="chat-compose-actions">
+      <label class="file-btn small">
+        <i class="bi bi-image icon"></i>Фото
+        <input id="chatImageInput" type="file" name="image" accept="image/*">
+      </label>
+      <button class="btn chat-send-btn" type="submit"><i class="bi bi-send icon"></i>Отправить</button>
+    </div>
+  </form>
+</section>
+<script src="/socket.io/socket.io.js"></script>
+<script src="/js/chat.js"></script>

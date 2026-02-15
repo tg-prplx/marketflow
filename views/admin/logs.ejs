@@ -1,0 +1,25 @@
+<section class="card section-title">
+  <div>
+    <h1><i class="bi bi-journal-text icon"></i>Логи действий</h1>
+    <p class="muted">Аудит всех действий в системе.</p>
+  </div>
+  <a class="btn ghost" href="/admin"><i class="bi bi-arrow-left icon"></i>Назад</a>
+</section>
+
+<section class="card">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Время</th><th>Пользователь</th><th>Действие</th><th>Meta</th></tr></thead>
+      <tbody>
+        <% logs.forEach((l) => { %>
+          <tr>
+            <td><small class="muted"><%= l.created_at %></small></td>
+            <td><% if (l.username) { %><a class="profile-link" href="/users/<%= encodeURIComponent(l.username) %>">@<%= l.username %></a><% } else { %><span class="muted">system</span><% } %></td>
+            <td><span class="badge soft"><%= l.action %></span></td>
+            <td><small class="muted"><%= l.meta || '' %></small></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</section>

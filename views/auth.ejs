@@ -1,0 +1,36 @@
+<section class="card auth-card">
+  <h1><i class="bi bi-<%= mode === 'login' ? 'box-arrow-in-right' : 'person-plus' %> icon"></i><%= mode === 'login' ? 'Вход в аккаунт' : 'Создание аккаунта' %></h1>
+  <p class="muted"><%= mode === 'login' ? 'Войдите для публикации офферов и общения в чатах.' : 'Заполните профиль, чтобы пользователи вам больше доверяли.' %></p>
+  <% if (error) { %>
+    <p class="alert"><i class="bi bi-exclamation-triangle icon"></i><%= error %></p>
+  <% } %>
+  <form method="POST" action="/<%= mode %>" class="form-stack highlighted">
+    <label>Логин
+      <input type="text" name="username" placeholder="username" required autofocus>
+    </label>
+    <label>Пароль
+      <input type="password" name="password" placeholder="Минимум 6 символов" required>
+    </label>
+    <% if (mode === 'register') { %>
+      <label>Телефон <span class="muted" style="font-weight: 400;">(опционально)</span>
+        <input type="text" name="phone" placeholder="+7 900 000 00 00">
+      </label>
+      <label>Локация <span class="muted" style="font-weight: 400;">(опционально)</span>
+        <input type="text" name="location" placeholder="Город / район">
+      </label>
+    <% } %>
+    <button class="btn" type="submit"><i class="bi bi-check2-circle icon"></i><%= mode === 'login' ? 'Войти' : 'Создать аккаунт' %></button>
+  </form>
+
+  <% if (mode === 'login' && googleOauthEnabled) { %>
+    <a class="btn ghost" href="/auth/google"><i class="bi bi-google icon"></i>Войти через Google</a>
+  <% } %>
+
+  <p style="text-align: center; margin-top: 16px;">
+    <% if (mode === 'login') { %>
+      Нет аккаунта? <a class="profile-link" href="/register">Зарегистрироваться</a>
+    <% } else { %>
+      Уже есть аккаунт? <a class="profile-link" href="/login">Войти</a>
+    <% } %>
+  </p>
+</section>

@@ -1,0 +1,60 @@
+<section class="card section-title">
+  <div>
+    <h1><i class="bi bi-flag icon"></i>Репорты</h1>
+    <p class="muted">Модерация жалоб от пользователей.</p>
+  </div>
+  <a class="btn ghost" href="/admin"><i class="bi bi-arrow-left icon"></i>Назад</a>
+</section>
+
+<section class="card">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>ID</th><th>Кто</th><th>Оффер</th><th>Причина</th><th>Статус</th><th>Мера</th><th>Действия</th></tr></thead>
+      <tbody>
+        <% reports.forEach((r) => { %>
+          <tr>
+            <td><%= r.id %></td>
+            <td><a class="profile-link" href="/users/<%= encodeURIComponent(r.reporter_name) %>">@<%= r.reporter_name %></a></td>
+            <td>
+              <% if (r.target_type === 'offer') { %>
+                <a class="profile-link" href="/offers/<%= r.target_id %>"><%= r.offer_title || ('Оффер #' + r.target_id) %></a>
+              <% } else { %>
+                <%= r.target_type %>#<%= r.target_id %>
+              <% } %>
+            </td>
+            <td>
+              <%= r.reason %>
+              <% if (r.admin_note) { %>
+                <div style="margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--border);">
+                  <small class="muted"><b>Комментарий:</b> <%= r.admin_note %></small>
+                </div>
+              <% } %>
+            </td>
+            <td><span class="badge soft"><%= r.status %></span></td>
+            <td><%= r.measure || '—' %></td>
+            <td>
+              <div class="admin-action-col">
+                <% if (r.target_type === 'offer') { %>
+                  <a class="btn ghost" href="/chats/<%= r.target_id %>/<%= r.reporter_id %>"><i class="bi bi-chat-left-dots icon"></i>Чат с заявителем</a>
+                <% } %>
+                <% if (r.status !== 'resolved') { %>
+                  <form method="POST" action="/admin/reports/<%= r.id %>/resolve" class="form-stack compact">
+                    <select name="measure" required>
+                      <option value="reviewed">Проверено</option>
+                      <option value="warning_sent">Вынесено предупреждение</option>
+                      <option value="offer_archived">Оффер отправлен в архив</option>
+                      <option value="user_blocked">Пользователь заблокирован</option>
+                      <option value="no_violation">Нарушений не найдено</option>
+                    </select>
+                    <textarea name="admin_note" rows="2" placeholder="Комментарий к решению"></textarea>
+                    <button class="btn" type="submit"><i class="bi bi-check2-circle icon"></i>Применить</button>
+                  </form>
+                <% } %>
+              </div>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</section>

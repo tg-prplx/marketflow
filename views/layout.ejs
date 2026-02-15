@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MarketFlow</title>
+  <meta name="csrf-token" content="<%= csrfToken %>">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container row-between">
+      <a class="brand" href="/"><i class="bi bi-shop-window icon"></i>MarketFlow</a>
+      <nav class="nav">
+        <a href="/search"><i class="bi bi-search icon"></i>Поиск</a>
+        <a href="/about"><i class="bi bi-info-circle icon"></i>О сервисе</a>
+        <% if (currentUser) { %>
+          <a href="/offers/new"><i class="bi bi-plus-square icon"></i>Новый оффер</a>
+          <a href="/my/offers"><i class="bi bi-collection icon"></i>Мои офферы</a>
+          <a href="/my/reports"><i class="bi bi-flag icon"></i>Мои жалобы</a>
+          <a href="/chats"><i class="bi bi-chat-dots icon"></i>Чаты</a>
+          <a href="/account"><i class="bi bi-person-circle icon"></i>Аккаунт</a>
+          <% if (currentUser.role === 'admin') { %>
+            <a href="/admin"><i class="bi bi-shield-lock icon"></i>Админ</a>
+          <% } %>
+        <% } else { %>
+          <a href="/login"><i class="bi bi-box-arrow-in-right icon"></i>Вход</a>
+          <a href="/register"><i class="bi bi-person-plus icon"></i>Регистрация</a>
+        <% } %>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <%- body %>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-links">
+        <a href="/about">О сервисе</a>
+        <a href="/search">Поиск</a>
+        <% if (!currentUser) { %>
+          <a href="/register">Регистрация</a>
+        <% } %>
+      </div>
+      <p>MarketFlow &copy; <%= new Date().getFullYear() %></p>
+    </div>
+  </footer>
+
+  <script nonce="<%= cspNonce %>">
+  (() => {
+    const tokenMeta = document.querySelector('meta[name="csrf-token"]');
+    const token = tokenMeta?.content || '';
+    window.__CSRF_TOKEN = token;
+    if (!token) return;
+    document.querySelectorAll('form').forEach((form) => {
+      const method = (form.getAttribute('method') || 'GET').toUpperCase();
+      if (method === 'GET') return;
+      if (form.querySelector('input[name="_csrf"]')) return;
+      const input = document.createElement('input');
+      input.type = 'hidden';
+      input.name = '_csrf';
+      input.value = token;
+      form.appendChild(input);
+    });
+  })();
+  </script>
+  <script src="/js/ui-motion.js"></script>
+  <script src="/js/header-compact.js"></script>
+</body>
+</html>

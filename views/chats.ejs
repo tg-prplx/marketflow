@@ -1,0 +1,39 @@
+<section class="card chat-list-wrap">
+  <h1><i class="bi bi-chat-left-text icon"></i>Диалоги</h1>
+  <% if (!dialogs.length) { %>
+    <div class="centered" style="min-height: 160px;">
+      <i class="bi bi-chat" style="font-size: 2rem; color: var(--muted);"></i>
+      <p class="muted">Сообщений пока нет. Начните диалог из объявления.</p>
+      <a class="btn ghost" href="/search"><i class="bi bi-search icon"></i>Найти объявления</a>
+    </div>
+  <% } %>
+  <div class="list chat-list">
+    <% dialogs.forEach((d) => { %>
+      <article class="list-item clickable-card" data-href="/chats/<%= d.offer_id %>/<%= d.peer_id %>" style="cursor: pointer;">
+        <div class="row-between">
+          <div class="row-inline">
+            <img class="avatar sm" src="<%= d.peer_avatar || 'https://picsum.photos/48/48?grayscale' %>" alt="peer">
+            <div>
+              <b><a class="profile-link" href="/users/<%= encodeURIComponent(d.peer_name) %>" onclick="event.stopPropagation();"><%= d.peer_name %></a></b>
+              <br><small class="muted"><%= d.offer_title %></small>
+            </div>
+          </div>
+          <small class="muted"><%= d.last_message_at %></small>
+        </div>
+        <div class="chat-last"><%= d.last_body || 'Нет сообщений' %></div>
+      </article>
+    <% }) %>
+  </div>
+</section>
+
+<script nonce="<%= cspNonce %>">
+(() => {
+  document.querySelectorAll('.clickable-card').forEach((card) => {
+    card.addEventListener('click', (event) => {
+      if (event.target.closest('a, button')) return;
+      const href = card.dataset.href;
+      if (href) window.location.href = href;
+    });
+  });
+})();
+</script>

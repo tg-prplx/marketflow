@@ -1,0 +1,186 @@
+<section class="card detail-grid">
+  <div class="detail-left-col">
+    <img id="mainOfferImage" src="<%= (images && images[0]) || offer.image_url || 'https://picsum.photos/900/500?blur=1' %>" alt="offer" class="main-offer-image">
+    <% if (images && images.length > 1) { %>
+      <div class="gallery-strip">
+        <% images.forEach((img, idx) => { %>
+          <img src="<%= img %>" alt="thumb" class="thumb-img <%= idx === 0 ? 'active' : '' %>" data-full-src="<%= img %>">
+        <% }) %>
+      </div>
+    <% } %>
+
+    <% if (currentUser && currentUser.id !== offer.user_id) { %>
+      <section class="highlighted">
+        <h3><i class="bi bi-bag-check icon"></i>Заказ и отзыв</h3>
+        <% if (!userOrder) { %>
+          <p class="muted" style="margin: 8px 0;">Оформите заказ, подтвердите получение, затем оставьте отзыв.</p>
+          <form method="POST" action="/offers/<%= offer.id %>/order-start">
+            <button class="btn" type="submit"><i class="bi bi-bag-plus icon"></i>Оформить заказ</button>
+          </form>
+        <% } else if (userOrder.status !== 'completed') { %>
+          <p class="muted" style="margin: 8px 0;">Заказ создан. Подтвердите получение.</p>
+          <form method="POST" action="/orders/<%= userOrder.id %>/confirm-receipt">
+            <button class="btn" type="submit"><i class="bi bi-check2-circle icon"></i>Подтвердить получение</button>
+          </form>
+          <div style="display: flex; gap: 12px; margin-top: 8px;">
+            <small class="muted">Покупатель: <b><%= userOrder.buyer_confirmed ? 'подтвердил' : 'ожидается' %></b></small>
+            <small class="muted">Продавец: <b><%= userOrder.seller_confirmed ? 'подтвердил' : 'ожидается' %></b></small>
+          </div>
+        <% } else { %>
+          <p style="margin-top: 8px;"><i class="bi bi-check-circle" style="color: var(--success);"></i> Заказ завершён. Оставьте отзыв ниже.</p>
+        <% } %>
+      </section>
+
+      <form class="form-stack" method="POST" action="/offers/<%= offer.id %>/report">
+        <label><i class="bi bi-flag icon"></i> Пожаловаться на объявление
+          <textarea name="reason" rows="3" placeholder="Опишите проблему (минимум 10 символов)" required></textarea>
+        </label>
+        <button class="btn ghost" type="submit"><i class="bi bi-flag icon"></i>Отправить жалобу</button>
+      </form>
+
+      <% if (canReviewOffer) { %>
+        <form class="form-stack highlighted" method="POST" action="/offers/<%= offer.id %>/reviews">
+          <h3><i class="bi bi-star icon"></i>Оценка товара</h3>
+          <label>Рейтинг
+            <select name="rating" required>
+              <option value="">Выберите оценку</option>
+              <option value="5">5 - Отлично</option>
+              <option value="4">4 - Хорошо</option>
+              <option value="3">3 - Нормально</option>
+              <option value="2">2 - Плохо</option>
+              <option value="1">1 - Ужасно</option>
+            </select>
+          </label>
+          <label>Комментарий
+            <textarea name="comment" rows="3" placeholder="Опишите впечатления о товаре" required></textarea>
+          </label>
+          <div class="review-quiz">
+            <h3><i class="bi bi-ui-checks-grid icon"></i>Короткий опрос</h3>
+            <label>Товар доставили быстро?
+              <select name="delivery_fast">
+                <option value="">Не указывать</option>
+                <option value="yes">Да</option>
+                <option value="no">Нет</option>
+              </select>
+            </label>
+            <label>Товар соответствовал описанию?
+              <select name="as_described">
+                <option value="">Не указывать</option>
+                <option value="yes">Да</option>
+                <option value="no">Нет</option>
+              </select>
+            </label>
+            <label>Коммуникация с продавцом?
+              <select name="communication_ok">
+                <option value="">Не указывать</option>
+                <option value="yes">Да</option>
+                <option value="no">Нет</option>
+              </select>
+            </label>
+          </div>
+          <button class="btn" type="submit"><i class="bi bi-chat-square-text icon"></i>Оставить отзыв</button>
+        </form>
+      <% } else { %>
+        <p class="muted">Оценка товара будет доступна после завершения заказа.</p>
+      <% } %>
+    <% } %>
+  </div>
+
+  <div class="detail-right-col">
+    <div class="badge-line">
+      <a class="badge" href="/search?category=<%= encodeURIComponent(offer.category) %>"><%= categoryMap[offer.category]?.label || offer.category %></a>
+      <a class="badge soft" href="/search?category=<%= encodeURIComponent(offer.category) %>&subcategory=<%= encodeURIComponent(offer.subcategory) %>"><%= offer.subcategory %></a>
+    </div>
+
+    <h1><%= offer.title %></h1>
+    <p style="line-height: 1.6; color: var(--text-soft);"><%= offer.description %></p>
+    <div class="meta"><span><i class="bi bi-geo-alt icon"></i><%= offer.country || 'Россия' %>, <%= offer.city %></span></div>
+    <h2 style="color: var(--text); font-size: 1.5rem;"><%= Number(offer.price).toLocaleString('ru-RU') %> ₽</h2>
+    <div style="display: flex; gap: 16px;">
+      <small class="muted"><i class="bi bi-calendar-plus icon"></i><%= offer.created_at %></small>
+      <small class="muted"><i class="bi bi-arrow-repeat icon"></i><%= offer.updated_at %></small>
+    </div>
+
+    <div class="highlighted">
+      <b>Коммерческий профиль</b>
+      <div class="trust-inline">
+        <span><i class="bi bi-shield-check icon"></i>Безопасный контакт</span>
+        <span><i class="bi bi-clock-history icon"></i>Быстрая коммуникация</span>
+        <span><i class="bi bi-clipboard-check icon"></i>Проверяйте детали</span>
+      </div>
+    </div>
+
+    <div class="seller-box">
+      <img class="avatar sm" src="<%= offer.seller_avatar || 'https://picsum.photos/80/80?grayscale' %>" alt="seller">
+      <div>
+        <p><b><a class="profile-link" href="/users/<%= encodeURIComponent(offer.username) %>">@<%= offer.username %></a></b></p>
+        <p style="font-size: 0.875rem;">
+          <i class="bi bi-star-fill" style="color: var(--warning);"></i>
+          <% if (sellerReviewStats && sellerReviewStats.count > 0) { %>
+            <%= sellerReviewStats.avg_rating %> / 5 · <%= sellerReviewStats.count %> отзыв(ов)
+          <% } else { %>
+            <span class="muted">Пока нет отзывов</span>
+          <% } %>
+        </p>
+        <% if (offer.seller_show_phone && offer.seller_phone) { %>
+          <p class="muted" style="font-size: 0.85rem;"><i class="bi bi-telephone icon"></i><%= offer.seller_phone %></p>
+        <% } %>
+        <% if (offer.seller_show_location && offer.seller_location) { %>
+          <p class="muted" style="font-size: 0.85rem;"><i class="bi bi-pin-map icon"></i><%= offer.seller_location %></p>
+        <% } %>
+      </div>
+    </div>
+
+    <div class="actions-row">
+      <% if (currentUser && currentUser.id !== offer.user_id && offer.seller_allow_messages) { %>
+        <form method="POST" action="/offers/<%= offer.id %>/chat-start">
+          <button class="btn" type="submit"><i class="bi bi-chat-dots icon"></i>Написать продавцу</button>
+        </form>
+      <% } %>
+      <% if (canEdit) { %>
+        <a class="btn ghost" href="/offers/<%= offer.id %>/edit"><i class="bi bi-pencil-square icon"></i>Редактировать</a>
+        <form method="POST" action="/offers/<%= offer.id %>?_method=DELETE" onsubmit="return confirm('Удалить оффер?')">
+          <button class="btn danger" type="submit"><i class="bi bi-trash icon"></i>Удалить</button>
+        </form>
+      <% } %>
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <h2><i class="bi bi-star-half icon"></i>Отзывы о товаре</h2>
+  <% if (!offerReviews || !offerReviews.length) { %>
+    <p class="muted" style="margin-top: 8px;">Отзывов о товаре пока нет.</p>
+  <% } %>
+  <div class="list" style="margin-top: 10px;">
+    <% (offerReviews || []).forEach((r) => { %>
+      <article class="list-item <%= r.sentimentClass %>">
+        <div class="row-between">
+          <div class="row-inline">
+            <img class="avatar sm" src="<%= r.reviewer_avatar || 'https://picsum.photos/48/48?grayscale' %>" alt="reviewer">
+            <b><a class="profile-link" href="/users/<%= encodeURIComponent(r.reviewer_name) %>">@<%= r.reviewer_name %></a></b>
+          </div>
+          <small class="muted"><%= r.created_at %></small>
+        </div>
+        <div><i class="bi bi-star-fill" style="color: var(--warning);"></i> <b><%= r.rating %>/5</b></div>
+        <% if (r.answeredCount > 0) { %>
+          <small class="muted">Позитивных ответов: <b><%= r.yesCount %> / <%= r.answeredCount %></b></small>
+        <% } %>
+        <div class="quiz-signals">
+          <% if (r.delivery_fast !== null && r.delivery_fast !== undefined) { %><span>Доставка: <b><%= r.delivery_fast ? 'Да' : 'Нет' %></b></span><% } %>
+          <% if (r.as_described !== null && r.as_described !== undefined) { %><span>Описание: <b><%= r.as_described ? 'Да' : 'Нет' %></b></span><% } %>
+          <% if (r.communication_ok !== null && r.communication_ok !== undefined) { %><span>Связь: <b><%= r.communication_ok ? 'Да' : 'Нет' %></b></span><% } %>
+        </div>
+        <div><%= r.comment %></div>
+      </article>
+    <% }) %>
+  </div>
+</section>
+
+<div id="imageViewer" class="image-viewer" hidden>
+  <button class="viewer-close" id="viewerClose" type="button"><i class="bi bi-x-lg icon"></i></button>
+  <button class="viewer-nav left" id="viewerPrev" type="button"><i class="bi bi-chevron-left icon"></i></button>
+  <img id="viewerImage" src="" alt="full">
+  <button class="viewer-nav right" id="viewerNext" type="button"><i class="bi bi-chevron-right icon"></i></button>
+</div>
+<script src="/js/offer-viewer.js"></script>

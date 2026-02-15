@@ -1,0 +1,31 @@
+<section class="card section-title">
+  <div>
+    <h1><i class="bi bi-card-list icon"></i>Все офферы</h1>
+    <p class="muted">Каталог объявлений на площадке.</p>
+  </div>
+  <a class="btn ghost" href="/admin"><i class="bi bi-arrow-left icon"></i>Назад</a>
+</section>
+
+<section class="card">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>ID</th><th>Заголовок</th><th>Категория</th><th>Автор</th><th>Цена</th><th>Статус</th><th></th></tr></thead>
+      <tbody>
+        <% offers.forEach((o) => { %>
+          <tr>
+            <td><%= o.id %></td>
+            <td><b><%= o.title %></b></td>
+            <td>
+              <span class="badge"><%= categoryMap[o.category]?.label || o.category %></span>
+              <span class="badge soft"><%= o.subcategory %></span>
+            </td>
+            <td><a class="profile-link" href="/users/<%= encodeURIComponent(o.username) %>">@<%= o.username %></a></td>
+            <td><b><%= Number(o.price).toLocaleString('ru-RU') %> ₽</b></td>
+            <td><span class="badge soft"><%= o.status %></span></td>
+            <td><a class="btn ghost" href="/offers/<%= o.id %>" style="font-size: 0.82rem;"><i class="bi bi-box-arrow-up-right icon"></i>Открыть</a></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</section>

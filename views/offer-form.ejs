@@ -1,0 +1,105 @@
+<section class="card narrow">
+  <div style="margin-bottom: 24px;">
+    <h1><i class="bi bi-<%= offer ? 'pencil-square' : 'plus-circle' %> icon"></i><%= formTitle %></h1>
+    <p class="muted" style="margin-top: 8px;">Заполните информацию о товаре или услуге</p>
+  </div>
+  <% if (error) { %>
+    <p class="alert"><i class="bi bi-exclamation-triangle icon"></i><%= error %></p>
+  <% } %>
+
+  <form class="form-stack" method="POST" action="<%= offer ? `/offers/${offer.id}?_method=PUT` : '/offers' %>" enctype="multipart/form-data">
+    <div class="form-section">
+      <h3 style="margin-bottom: 12px; color: var(--text-soft);"><i class="bi bi-info-circle icon"></i>Основная информация</h3>
+      <div class="form-stack compact">
+        <label>Название объявления
+          <input type="text" name="title" placeholder="Например: iPhone 14 Pro 256GB" value="<%= offer?.title || '' %>" required autofocus>
+        </label>
+        <label>Подробное описание
+          <textarea name="description" rows="8" placeholder="Опишите товар: состояние, комплектация, особенности, условия продажи" required><%= offer?.description || '' %></textarea>
+          <small class="muted">Чем подробнее описание, тем больше доверия</small>
+        </label>
+      </div>
+    </div>
+    <div class="form-section">
+      <h3 style="margin-bottom: 12px; color: var(--text-soft);"><i class="bi bi-geo-alt icon"></i>Местоположение и цена</h3>
+      <div class="form-stack compact">
+        <div class="grid-2">
+          <label>Страна
+            <input type="text" name="country" value="<%= offer?.country || 'Россия' %>" required>
+          </label>
+          <label>Город
+            <input type="text" name="city" value="<%= offer?.city || '' %>" placeholder="Москва" required>
+          </label>
+        </div>
+        <label>Цена (₽)
+          <input type="number" step="0.01" min="0" name="price" value="<%= offer?.price || '' %>" placeholder="10000" required style="font-size: 1.1rem; font-weight: 600;">
+          <small class="muted">Укажите актуальную цену</small>
+        </label>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <h3 style="margin-bottom: 12px; color: var(--text-soft);"><i class="bi bi-tag icon"></i>Категория</h3>
+      <div class="form-stack compact">
+        <div class="grid-2">
+          <label>Категория
+            <select name="category" id="offerCategory" required>
+              <option value="">Выберите категорию</option>
+              <% categoryOptions.forEach((c) => { %>
+                <option value="<%= c.value %>" <%= offer?.category === c.value ? 'selected' : '' %>><%= c.label %></option>
+              <% }) %>
+            </select>
+          </label>
+          <label>Подкатегория
+            <select name="subcategory" id="offerSubcategory" data-initial="<%= offer?.subcategory || '' %>" required>
+              <option value="">Сначала выберите категорию</option>
+            </select>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <h3 style="margin-bottom: 12px; color: var(--text-soft);"><i class="bi bi-images icon"></i>Фотографии</h3>
+      <% if (offer && images && images.length) { %>
+        <div class="gallery-strip" style="margin-bottom: 12px;">
+          <% images.forEach((img) => { %>
+            <img src="<%= img %>" alt="offer image">
+          <% }) %>
+        </div>
+        <small class="muted">При загрузке новых изображений галерея будет заменена.</small>
+      <% } %>
+
+      <div class="highlighted" style="margin-top: <%= offer && images && images.length ? '14px' : '0' %>;">
+        <label><i class="bi bi-cloud-upload icon"></i> Загрузка фото (до 10 файлов)
+          <input type="file" name="image_files" accept="image/*" multiple>
+          <small class="muted">Форматы: JPG, PNG, WEBP. Максимум 5 МБ на файл</small>
+        </label>
+        <label style="margin-top: 14px;">Или укажите ссылку на фото <span class="muted" style="font-weight: 400;">(опционально)</span>
+          <input type="url" name="image_url" placeholder="https://example.com/image.jpg" value="<%= offer?.image_url || '' %>">
+        </label>
+      </div>
+    </div>
+
+    <% if (offer) { %>
+      <div class="form-section">
+        <h3 style="margin-bottom: 12px; color: var(--text-soft);"><i class="bi bi-toggle-on icon"></i>Статус объявления</h3>
+        <label>Статус
+          <select name="status">
+            <option value="active" <%= offer.status === 'active' ? 'selected' : '' %>>✓ Активен (видно всем)</option>
+            <option value="archived" <%= offer.status === 'archived' ? 'selected' : '' %>>📦 Архив (скрыто)</option>
+          </select>
+        </label>
+      </div>
+    <% } %>
+
+    <div style="margin-top: 8px;">
+      <button class="btn" type="submit" style="width: 100%; min-height: 52px; font-size: 1rem;"><i class="bi bi-check2-circle icon"></i><%= offer ? 'Сохранить изменения' : 'Опубликовать объявление' %></button>
+    </div>
+  </form>
+</section>
+
+<script nonce="<%= cspNonce %>">
+window.CATEGORY_MAP = <%- categoryMapJson %>;
+</script>
+<script src="/js/categories.js"></script>

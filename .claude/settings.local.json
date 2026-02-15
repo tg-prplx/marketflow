@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(/Users/prplx/Documents/mkptls/.env.example << 'EOF'\n# Server Configuration\nPORT=3000\nNODE_ENV=development\n\n# Session Secret \\(change this in production!\\)\nSESSION_SECRET=change-this-to-random-string-in-production\n\n# Database\n# SQLite database file location \\(relative to project root\\)\nDB_PATH=./marketplace.db\n\n# File Upload\n# Maximum file size in bytes \\(5MB by default\\)\nMAX_FILE_SIZE=5242880\n# Upload directory\nUPLOAD_DIR=./public/uploads\n\n# Security\n# Enable HTTPS in production\nFORCE_HTTPS=false\n\n# Rate Limiting\n# Max requests per 15 minutes per IP\nRATE_LIMIT=100\nEOF)",
+      "Bash(git init:*)",
+      "Bash(git config:*)",
+      "Bash(git add:*)"
+    ]
+  }
+}

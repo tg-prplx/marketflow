@@ -1,0 +1,49 @@
+<section class="card section-title">
+  <div>
+    <h1><i class="bi bi-people icon"></i>Пользователи</h1>
+    <p class="muted">Управление аккаунтами и блокировками.</p>
+  </div>
+  <a class="btn ghost" href="/admin"><i class="bi bi-arrow-left icon"></i>Назад</a>
+</section>
+
+<section class="card">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>ID</th><th>Логин</th><th>Контакты</th><th>Приватность</th><th>Статус</th><th>Действие</th></tr></thead>
+      <tbody>
+        <% users.forEach((u) => { %>
+          <tr>
+            <td><%= u.id %></td>
+            <td>
+              <a class="profile-link" href="/users/<%= encodeURIComponent(u.username) %>">@<%= u.username %></a>
+              <br><small class="muted"><%= u.role %></small>
+            </td>
+            <td>
+              <small><%= u.phone || '—' %></small>
+              <br><small class="muted"><%= u.location || '—' %></small>
+            </td>
+            <td>
+              <div style="display: flex; flex-wrap: wrap; gap: 4px;">
+                <span class="signal-badge <%= u.show_phone ? 'signal-positive' : 'signal-neutral' %>">Тел</span>
+                <span class="signal-badge <%= u.show_location ? 'signal-positive' : 'signal-neutral' %>">Лок</span>
+                <span class="signal-badge <%= u.allow_messages ? 'signal-positive' : 'signal-neutral' %>">Чат</span>
+              </div>
+            </td>
+            <td>
+              <span class="badge <%= u.blocked ? '' : 'soft' %>" style="<%= u.blocked ? 'background: var(--danger-soft); border-color: rgba(248,113,113,0.3); color: #fecaca;' : '' %>">
+                <%= u.blocked ? 'Заблокирован' : 'Активен' %>
+              </span>
+            </td>
+            <td>
+              <form method="POST" action="/admin/users/<%= u.id %>/toggle-block">
+                <button class="btn <%= u.blocked ? 'ghost' : 'danger' %>" type="submit" style="font-size: 0.82rem;">
+                  <i class="bi bi-<%= u.blocked ? 'unlock' : 'slash-circle' %> icon"></i><%= u.blocked ? 'Разблокировать' : 'Заблокировать' %>
+                </button>
+              </form>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</section>

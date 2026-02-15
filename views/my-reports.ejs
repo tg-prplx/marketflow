@@ -1,0 +1,40 @@
+<section class="card section-title">
+  <div>
+    <h1><i class="bi bi-flag icon"></i>Мои жалобы</h1>
+    <p class="muted">История отправленных жалоб и их статус.</p>
+  </div>
+</section>
+
+<section class="card">
+  <% if (!reports.length) { %>
+    <div class="centered" style="min-height: 160px;">
+      <i class="bi bi-check-circle" style="font-size: 2rem; color: var(--success);"></i>
+      <p class="muted">Вы ещё не отправляли жалобы.</p>
+    </div>
+  <% } else { %>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>ID</th><th>Объект</th><th>Причина</th><th>Статус</th><th>Мера</th><th>Комментарий</th><th>Дата</th></tr></thead>
+        <tbody>
+          <% reports.forEach((r) => { %>
+            <tr>
+              <td><%= r.id %></td>
+              <td>
+                <% if (r.target_type === 'offer' && r.target_id) { %>
+                  <a class="profile-link" href="/offers/<%= r.target_id %>"><%= r.offer_title || ('Оффер #' + r.target_id) %></a>
+                <% } else { %>
+                  <%= r.target_type %>#<%= r.target_id %>
+                <% } %>
+              </td>
+              <td><%= r.reason %></td>
+              <td><span class="badge soft"><%= r.status %></span></td>
+              <td><%= r.measure || '—' %></td>
+              <td><%= r.admin_note || '—' %></td>
+              <td><small class="muted"><%= r.resolved_at || r.created_at %></small></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</section>

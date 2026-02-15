@@ -1,0 +1,137 @@
+<section class="card section-title">
+  <div class="row-inline">
+    <img class="avatar" src="<%= profileUser.avatar_url || 'https://picsum.photos/96/96?grayscale' %>" alt="avatar" style="width: 72px; height: 72px;">
+    <div>
+      <h1>@<%= profileUser.username %></h1>
+      <p class="muted">На сервисе с <%= profileUser.created_at %></p>
+    </div>
+  </div>
+  <div class="highlighted" style="display: grid; gap: 4px;">
+    <div style="font-size: 1.3rem; font-weight: 700;">
+      <i class="bi bi-star-fill" style="color: var(--warning);"></i>
+      <%= sellerReviewStats?.avg_rating || '—' %> / 5
+    </div>
+    <small class="muted"><%= sellerReviewStats?.count || 0 %> отзыв(ов) о продавце</small>
+    <small class="muted">Товары: <b><%= offerReviewStatsForSeller?.avg_rating || '—' %></b> / 5 · <%= offerReviewStatsForSeller?.count || 0 %> отзывов</small>
+  </div>
+</section>
+
+<% if (currentUser && currentUser.id !== profileUser.id) { %>
+  <section class="card">
+    <h2><i class="bi bi-chat-square-text icon"></i>Оставить отзыв о продавце</h2>
+    <% if (canLeaveSellerReview) { %>
+      <form class="form-stack highlighted" method="POST" action="/users/<%= encodeURIComponent(profileUser.username) %>/reviews" style="margin-top: 12px;">
+        <label>Оценка продавца
+          <select name="rating" required>
+            <option value="">Выберите оценку</option>
+            <option value="5">5 - Отлично</option>
+            <option value="4">4 - Хорошо</option>
+            <option value="3">3 - Нормально</option>
+            <option value="2">2 - Плохо</option>
+            <option value="1">1 - Ужасно</option>
+          </select>
+        </label>
+        <label>Комментарий
+          <textarea name="comment" rows="3" placeholder="Опишите опыт общения с продавцом" required></textarea>
+        </label>
+        <button class="btn" type="submit"><i class="bi bi-send icon"></i>Опубликовать отзыв</button>
+      </form>
+    <% } else { %>
+      <p class="muted" style="margin-top: 8px;">Оценка продавца доступна после завершённого заказа.</p>
+    <% } %>
+  </section>
+<% } %>
+
+<section class="card">
+  <h2><i class="bi bi-person-badge icon"></i>О пользователе</h2>
+  <p style="margin-top: 8px;"><%= profileUser.bio || 'Описание профиля пока не заполнено.' %></p>
+  <% if ((profileUser.show_phone && profileUser.phone) || (profileUser.show_location && profileUser.location)) { %>
+    <div class="meta" style="margin-top: 12px;">
+      <% if (profileUser.show_phone && profileUser.phone) { %>
+        <span><i class="bi bi-telephone icon"></i><%= profileUser.phone %></span>
+      <% } %>
+      <% if (profileUser.show_location && profileUser.location) { %>
+        <span><i class="bi bi-geo-alt icon"></i><%= profileUser.location %></span>
+      <% } %>
+    </div>
+  <% } %>
+</section>
+
+<section class="card">
+  <h2><i class="bi bi-collection icon"></i>Объявления пользователя</h2>
+  <% if (!offers.length) { %>
+    <p class="muted" style="margin-top: 8px;">Активных объявлений нет.</p>
+  <% } %>
+  <div class="cards-grid" style="margin-top: 12px;">
+    <% offers.forEach((offer) => { %>
+      <article class="card offer-card clickable-card" data-href="/offers/<%= offer.id %>">
+        <img src="<%= offer.image_url || 'https://picsum.photos/600/340' %>" alt="offer" loading="lazy">
+        <div class="badge-line">
+          <a class="badge" href="/search?category=<%= encodeURIComponent(offer.category) %>"><%= categoryMap[offer.category]?.label || offer.category %></a>
+          <a class="badge soft" href="/search?category=<%= encodeURIComponent(offer.category) %>&subcategory=<%= encodeURIComponent(offer.subcategory) %>"><%= offer.subcategory %></a>
+          <% if (canSeeNonActive) { %>
+            <span class="badge soft"><%= offer.status %></span>
+          <% } %>
+        </div>
+        <h3><a class="title-link" href="/offers/<%= offer.id %>"><%= offer.title %></a></h3>
+        <% if (offer.reviewSignals && offer.reviewSignals.hasSignals) { %>
+          <div class="offer-signal-row">
+            <span class="signal-badge signal-<%= offer.reviewSignals.overallStatus %>"><i class="bi bi-bar-chart-steps icon"></i>Итог</span>
+            <% if (offer.reviewSignals.deliveryStatus !== 'unknown') { %>
+              <span class="signal-badge signal-<%= offer.reviewSignals.deliveryStatus %>">Доставка</span>
+            <% } %>
+            <% if (offer.reviewSignals.describedStatus !== 'unknown') { %>
+              <span class="signal-badge signal-<%= offer.reviewSignals.describedStatus %>">Соответствие</span>
+            <% } %>
+            <% if (offer.reviewSignals.communicationStatus !== 'unknown') { %>
+              <span class="signal-badge signal-<%= offer.reviewSignals.communicationStatus %>">Коммуникация</span>
+            <% } %>
+          </div>
+        <% } %>
+        <div class="price-row">
+          <strong><%= Number(offer.price).toLocaleString('ru-RU') %> ₽</strong>
+          <small class="muted"><%= offer.country || 'Россия' %>, <%= offer.city %></small>
+        </div>
+      </article>
+    <% }) %>
+  </div>
+</section>
+
+<section class="card">
+  <h2><i class="bi bi-star-half icon"></i>Отзывы о продавце</h2>
+  <% if (!recentSellerReviews.length) { %>
+    <p class="muted" style="margin-top: 8px;">Отзывов о продавце пока нет.</p>
+  <% } %>
+  <div class="list" style="margin-top: 10px;">
+    <% recentSellerReviews.forEach((r) => { %>
+      <article class="list-item">
+        <div class="row-between">
+          <b><a class="profile-link" href="/users/<%= encodeURIComponent(r.reviewer_name) %>">@<%= r.reviewer_name %></a></b>
+          <small class="muted"><%= r.created_at %></small>
+        </div>
+        <div><i class="bi bi-star-fill" style="color: var(--warning);"></i> <b><%= r.rating %>/5</b></div>
+        <div class="muted"><%= r.comment %></div>
+      </article>
+    <% }) %>
+  </div>
+</section>
+
+<section class="card">
+  <h2><i class="bi bi-bag-check icon"></i>Отзывы о товарах продавца</h2>
+  <% if (!recentOfferReviewsForSeller.length) { %>
+    <p class="muted" style="margin-top: 8px;">Отзывов о товарах пока нет.</p>
+  <% } %>
+  <div class="list" style="margin-top: 10px;">
+    <% recentOfferReviewsForSeller.forEach((r) => { %>
+      <article class="list-item">
+        <div class="row-between">
+          <b><a class="profile-link" href="/users/<%= encodeURIComponent(r.reviewer_name) %>">@<%= r.reviewer_name %></a></b>
+          <small class="muted"><%= r.created_at %></small>
+        </div>
+        <div><i class="bi bi-star-fill" style="color: var(--warning);"></i> <b><%= r.rating %>/5</b></div>
+        <div><a class="profile-link" href="/offers/<%= r.offer_id %>"><%= r.offer_title %></a></div>
+        <div class="muted"><%= r.comment %></div>
+      </article>
+    <% }) %>
+  </div>
+</section>

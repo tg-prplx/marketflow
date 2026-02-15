@@ -1,0 +1,54 @@
+<section class="card section-title">
+  <div>
+    <h1><i class="bi bi-person-gear icon"></i>Настройки аккаунта</h1>
+    <p class="muted">Управляйте профилем, контактами и приватностью.</p>
+  </div>
+  <a class="btn ghost" href="/users/<%= encodeURIComponent(user.username) %>"><i class="bi bi-person-vcard icon"></i>Открыть профиль</a>
+</section>
+
+<section class="card">
+  <% if (error) { %><p class="alert"><i class="bi bi-exclamation-triangle icon"></i><%= error %></p><% } %>
+  <% if (success) { %><p class="alert success"><i class="bi bi-check-circle icon"></i><%= success %></p><% } %>
+
+  <form class="form-stack" method="POST" action="/account?_method=PUT" enctype="multipart/form-data">
+    <div class="profile-grid">
+      <div class="avatar-wrap">
+        <img id="avatarPreview" class="avatar" src="<%= user.avatar_url || 'https://picsum.photos/220/220?grayscale' %>" alt="avatar">
+        <label class="file-btn">
+          <i class="bi bi-camera icon"></i>Загрузить фото
+          <input id="avatarFileInput" type="file" name="avatar_file" accept="image/*">
+        </label>
+      </div>
+      <div class="form-stack">
+        <label>Логин
+          <input type="text" value="<%= user.username %>" disabled style="opacity: 0.6;">
+        </label>
+        <label>Телефон
+          <input type="text" name="phone" value="<%= user.phone || '' %>" placeholder="+7 900 000 00 00">
+        </label>
+        <label>Расположение
+          <input type="text" name="location" value="<%= user.location || '' %>" placeholder="Город / район">
+        </label>
+        <label>О себе
+          <textarea name="bio" rows="4" placeholder="Коротко о вас"><%= user.bio || '' %></textarea>
+        </label>
+      </div>
+    </div>
+
+    <div class="privacy-panel">
+      <h2><i class="bi bi-shield-lock icon"></i>Конфиденциальность</h2>
+      <label class="check"><input type="checkbox" name="show_phone" <%= user.show_phone ? 'checked' : '' %>>Показывать телефон на странице объявления</label>
+      <label class="check"><input type="checkbox" name="show_location" <%= user.show_location ? 'checked' : '' %>>Показывать местоположение на странице объявления</label>
+      <label class="check"><input type="checkbox" name="allow_messages" <%= user.allow_messages ? 'checked' : '' %>>Разрешить входящие сообщения в чатах</label>
+    </div>
+
+    <button class="btn" type="submit"><i class="bi bi-floppy icon"></i>Сохранить изменения</button>
+  </form>
+
+  <div style="border-top: 1px solid var(--border); margin-top: 20px; padding-top: 16px;">
+    <form method="POST" action="/logout" class="row-end">
+      <button class="btn danger" type="submit"><i class="bi bi-box-arrow-right icon"></i>Выйти из аккаунта</button>
+    </form>
+  </div>
+</section>
+<script src="/js/account.js"></script>
