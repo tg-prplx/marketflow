@@ -1,3 +1,5 @@
+<img width="1690" height="928" alt="image" src="https://github.com/user-attachments/assets/8822cdb0-76fe-4db4-b36e-757a9d552cd0" />
+
 # MarketFlow 🛍️
 
 > Современная площадка для размещения объявлений с интегрированным чатом и системой отзывов
